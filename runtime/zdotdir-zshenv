@@ -1,0 +1,11 @@
+# Default OpenHarmony environment for ocp-packaged zsh
+_ocp_zsh_prefix="${OCP_ZSH_PREFIX:-${0:A:h:h:h}}"
+if [[ -d "$_ocp_zsh_prefix/share/zsh/5.9.2/functions" ]]; then
+  fpath=("$_ocp_zsh_prefix/share/zsh/5.9.2/functions" $fpath)
+fi
+if [[ -d "$_ocp_zsh_prefix/share/terminfo" ]]; then
+  export TERMINFO="${TERMINFO:-$_ocp_zsh_prefix/share/terminfo}"
+fi
+export ZSH="${ZSH:-$_ocp_zsh_prefix/share/oh-my-zsh}"
+export TMPPREFIX="${TMPPREFIX:-${TMPDIR:-/data/local/tmp}/zsh}"
+unset _ocp_zsh_prefix

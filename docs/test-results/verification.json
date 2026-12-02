@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "upstream": {
+    "repository": "https://github.com/zsh-users/zsh.git",
+    "version": "5.9.2",
+    "tag": "zsh-5.9.2",
+    "commit": "ddee3e7a751a4f03d5a1041fd44bb7af7bc0cebb",
+    "checked_at": "2026-12-02"
+  },
+  "oh_my_zsh": {
+    "repository": "https://github.com/ohmyzsh/ohmyzsh.git",
+    "commit": "ccf23f54eafa82d7d5b3d4d4a1307b992f80d70a",
+    "checked_at": "2026-12-02"
+  },
+  "patch_sha256": "ecaf267563eca154885ec337b9b1e0127005f7117a12076aa1dc0fea0ef44ddc",
+  "targets": [
+    {
+      "arch": "arm64",
+      "status": "passed",
+      "binary_sha256": "f7ac21a7d022118d220a5e2c594ab8c17fe37fad106c7b974b95dfaca2d79b83",
+      "archive_sha256": "e4d51954cb8c90fa5dc53234d9c68ad82893e23fc34d16e615086d76ff0f67cb"
+    },
+    {
+      "arch": "armv7a",
+      "status": "passed",
+      "binary_sha256": "a7687df5bf67728a68e79b9b8f32bb605961c922c740c54c55448bf2b3d8f35f",
+      "archive_sha256": "a3993ebf041e930fae64dc8071c76fbc2eb6e4f77c524884a81f4e893a8a9a94"
+    },
+    {
+      "arch": "x86_64",
+      "status": "passed",
+      "binary_sha256": "3895f583d650216b212a5c773fb3792c698ff544e91914c8a2c538651fffb986",
+      "archive_sha256": "2ac1214f0fb764a83169d0cfbcf5080f6925a036599a7e3d00c400e572b689c5"
+    }
+  ],
+  "native_tests_required": true
+}

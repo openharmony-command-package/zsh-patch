@@ -1,0 +1,28 @@
+# Default Oh My Zsh configuration for ocp-packaged zsh on OpenHarmony
+_ocp_zsh_prefix="${OCP_ZSH_PREFIX:-${ZDOTDIR:A:h:h}}"
+export ZSH="${ZSH:-$_ocp_zsh_prefix/share/oh-my-zsh}"
+ZSH_THEME="${ZSH_THEME:-robbyrussell}"
+DISABLE_AUTO_UPDATE="true"
+ZSH_DISABLE_COMPFIX="true"
+DISABLE_MAGIC_FUNCTIONS="${DISABLE_MAGIC_FUNCTIONS:-true}"
+
+_ocp_state="${OCP_STATE_DIR:-${TMPDIR:-/data/local/tmp}/ocp-zsh-state}"
+export ZSH_CACHE_DIR="${ZSH_CACHE_DIR:-$_ocp_state/oh-my-zsh/cache}"
+export ZSH_COMPDUMP="${ZSH_COMPDUMP:-$_ocp_state/zcompdump}"
+mkdir -p "$ZSH_CACHE_DIR" 2>/dev/null || true
+
+# Enable git plugin only when git exists on PATH
+plugins=()
+if (( $+commands[git] )); then
+  plugins+=(git)
+fi
+
+if [[ -f "$ZSH/oh-my-zsh.sh" ]]; then
+  source "$ZSH/oh-my-zsh.sh"
+fi
+
+# Keep non-empty fallback prompt even if external tools are minimal
+HISTFILE="${HISTFILE:-$_ocp_state/zsh_history}"
+HISTSIZE=2000
+SAVEHIST=2000
+unset _ocp_zsh_prefix _ocp_state

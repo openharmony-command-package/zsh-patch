@@ -1,0 +1,29 @@
+# target: 127.0.0.1:5555
+# signer: binary-sign-tool.jar
+# exit_code: 0
+--- STDOUT ---
+=== 1. version ===
+zsh 5.9.2 (aarch64-unknown-linux-musl)
+=== 2. heredoc and herestring (TMPPREFIX on OHOS) ===
+HEREDOC_OK HERESTRING_OK HOME=/data/local/tmp/ocp-zsh-test/state/home
+=== 3. static modules ===
+MODS_OK
+=== 4. oh-my-zsh interactive load under unwritable HOME=/root ===
+OMZ_ACTIVE=/data/local/tmp/ocp-zsh-test/zsh-5.9.2-openharmony-arm64/share/oh-my-zsh THEME=robbyrussell
+_omz_git_prompt_info: function
+compinit: function
+=== 5. interactive prompt rendering & compdump ===
+PROMPT_RENDERED=[01;32m➜  [36m/[00m 
+INTERACTIVE_PROMPT_OK
+=== 6. oh-my-zsh CLI helpers ===
+zsh_bin=/data/local/tmp/ocp-zsh-test/zsh-5.9.2-openharmony-arm64/libexec/zsh.bin
+oh_my_zsh=/data/local/tmp/ocp-zsh-test/zsh-5.9.2-openharmony-arm64/share/oh-my-zsh
+default_zdotdir=/data/local/tmp/ocp-zsh-test/zsh-5.9.2-openharmony-arm64/share/ocp-zdotdir
+home=/data/local/tmp/ocp-zsh-test/state/home
+terminfo=/data/local/tmp/ocp-zsh-test/zsh-5.9.2-openharmony-arm64/share/terminfo
+zsh 5.9.2 (aarch64-unknown-linux-musl)
+initialized: /data/local/tmp/ocp-zsh-test/custom-home/.zshenv and /data/local/tmp/ocp-zsh-test/custom-home/.zshrc
+ALL_ZSH_TESTS_PASSED
+
+--- STDERR ---
+

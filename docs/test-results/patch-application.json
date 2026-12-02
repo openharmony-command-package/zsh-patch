@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "upstream": {
+    "repository": "https://github.com/zsh-users/zsh.git",
+    "version": "5.9.2",
+    "tag": "zsh-5.9.2",
+    "commit": "ddee3e7a751a4f03d5a1041fd44bb7af7bc0cebb",
+    "checked_at": "2026-12-02"
+  },
+  "patch_sha256": "ecaf267563eca154885ec337b9b1e0127005f7117a12076aa1dc0fea0ef44ddc",
+  "scope": "clean detached upstream checkout, git apply --check, exact applied diff"
+}

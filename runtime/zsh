@@ -1,0 +1,38 @@
+#!/system/bin/sh
+set -u
+self=$(readlink -f "$0" 2>/dev/null || printf '%s\n' "$0")
+prefix=$(CDPATH= cd -- "$(dirname -- "$self")/.." && pwd)
+bin="$prefix/libexec/zsh.bin"
+tmpbase=${TMPDIR:-/data/local/tmp}
+statebase=${OCP_STATE_DIR:-$tmpbase/ocp-zsh-state}
+
+home_ok=0
+if [ -n "${HOME:-}" ] && [ -d "${HOME}" ]; then
+    probe="$HOME/.ocp_write_probe.$$"
+    if : >"$probe" 2>/dev/null; then
+        rm -f "$probe" 2>/dev/null || true
+        home_ok=1
+    fi
+fi
+if [ "$home_ok" -eq 0 ]; then
+    HOME="$statebase/home"
+    mkdir -p "$HOME" 2>/dev/null || true
+    export HOME
+fi
+
+export TMPDIR="$tmpbase"
+export TERMINFO="${TERMINFO:-$prefix/share/terminfo}"
+export TERM="${TERM:-xterm-256color}"
+export FPATH="${FPATH:+$FPATH:}$prefix/share/zsh/5.9.2/functions"
+if [ -z "${ZDOTDIR:-}" ]; then
+    if [ ! -f "$HOME/.zshrc" ] && [ ! -f "$HOME/.zshenv" ] && [ -d "$prefix/share/ocp-zdotdir" ]; then
+        export ZDOTDIR="$prefix/share/ocp-zdotdir"
+    fi
+fi
+export OCP_ZSH_PREFIX="$prefix"
+export ZSH="${ZSH:-$prefix/share/oh-my-zsh}"
+export ZSH_CACHE_DIR="${ZSH_CACHE_DIR:-$statebase/oh-my-zsh/cache}"
+export ZSH_COMPDUMP="${ZSH_COMPDUMP:-$statebase/zcompdump}"
+mkdir -p "$ZSH_CACHE_DIR" 2>/dev/null || true
+
+exec "$bin" "$@"

@@ -1,0 +1,80 @@
+#!/system/bin/sh
+set -eu
+self=$(readlink -f "$0" 2>/dev/null || printf '%s\n' "$0")
+prefix=$(CDPATH= cd -- "$(dirname -- "$self")/.." && pwd)
+omz="$prefix/share/oh-my-zsh"
+tmpbase=${TMPDIR:-/data/local/tmp}
+statebase=${OCP_STATE_DIR:-$tmpbase/ocp-zsh-state}
+
+ensure_home() {
+    if [ -n "${HOME:-}" ] && [ -d "${HOME}" ]; then
+        probe="$HOME/.ocp_write_probe.$$"
+        if : >"$probe" 2>/dev/null; then
+            rm -f "$probe" 2>/dev/null || true
+            return 0
+        fi
+    fi
+    HOME="$statebase/home"
+    mkdir -p "$HOME"
+    export HOME
+}
+
+cmd=${1:-start}
+[ "$#" -gt 0 ] && shift || true
+
+case "$cmd" in
+    start)
+        exec "$prefix/bin/zsh" -i "$@"
+        ;;
+    status)
+        ensure_home
+        echo "zsh_bin=$prefix/libexec/zsh.bin"
+        echo "oh_my_zsh=$omz"
+        echo "default_zdotdir=$prefix/share/ocp-zdotdir"
+        echo "home=$HOME"
+        echo "terminfo=$prefix/share/terminfo"
+        "$prefix/bin/zsh" --version
+        ;;
+    themes)
+        for f in "$omz/themes/"*.zsh-theme; do
+            [ -e "$f" ] || continue
+            b=$(basename "$f")
+            echo "${b%.zsh-theme}"
+        done
+        ;;
+    plugins)
+        for d in "$omz/plugins/"*; do
+            [ -d "$d" ] || continue
+            basename "$d"
+        done
+        ;;
+    init)
+        ensure_home
+        force=0
+        if [ "${1:-}" = "--force" ]; then
+            force=1
+        fi
+        target="$HOME/.zshrc"
+        if [ -f "$target" ] && [ "$force" -ne 1 ]; then
+            echo "already exists: $target (pass --force to overwrite)" >&2
+            exit 1
+        fi
+        cp "$prefix/share/ocp-zdotdir/.zshenv" "$HOME/.zshenv"
+        cp "$prefix/share/ocp-zdotdir/.zshrc" "$target"
+        echo "initialized: $HOME/.zshenv and $target"
+        ;;
+    -h|--help|help)
+        cat <<'EOF'
+Usage: oh-my-zsh [start|status|themes|plugins|init [--force]|help]
+  start    Launch interactive zsh with bundled Oh My Zsh
+  status   Show active paths and zsh version
+  themes   List bundled Oh My Zsh themes
+  plugins  List bundled Oh My Zsh plugins
+  init     Copy starter .zshenv/.zshrc into writable $HOME
+EOF
+        ;;
+    *)
+        echo "Unknown subcommand: $cmd" >&2
+        exit 2
+        ;;
+esac

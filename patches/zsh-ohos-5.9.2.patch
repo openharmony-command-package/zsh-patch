@@ -1,0 +1,106 @@
+diff --git a/Src/exec.c b/Src/exec.c
+index 2061dbf..7de439d 100644
+--- a/Src/exec.c
++++ b/Src/exec.c
+@@ -955,8 +955,16 @@ iscom(char *s)
+     struct stat statbuf;
+     char *us = unmeta(s);
+ 
++#ifdef __OHOS__
++    if (access(us, X_OK) != 0)
++	return 0;
++    if (stat(us, &statbuf) < 0)
++	return errno == EACCES;
++    return S_ISREG(statbuf.st_mode);
++#else
+     return (access(us, X_OK) == 0 && stat(us, &statbuf) >= 0 &&
+ 	    S_ISREG(statbuf.st_mode));
++#endif
+ }
+ 
+ /**/
+diff --git a/Src/hashtable.c b/Src/hashtable.c
+index 75b06c4..23da703 100644
+--- a/Src/hashtable.c
++++ b/Src/hashtable.c
+@@ -670,8 +670,15 @@ hashdir(char **dirp)
+ 		 */
+ 		if (unset(HASHEXECUTABLESONLY) ||
+ 		    (access(pathbuf, X_OK) == 0 &&
++#ifdef __OHOS__
++		     ((stat(pathbuf, &statbuf) == 0 &&
++		       S_ISREG(statbuf.st_mode) && (statbuf.st_mode & S_IXUGO)) ||
++		      errno == EACCES)
++#else
+ 		     stat(pathbuf, &statbuf) == 0 &&
+-		     S_ISREG(statbuf.st_mode) && (statbuf.st_mode & S_IXUGO)))
++		     S_ISREG(statbuf.st_mode) && (statbuf.st_mode & S_IXUGO)
++#endif
++		    ))
+ 		    add = 1;
+ 	    }
+ 	    if (add) {
+diff --git a/Src/init.c b/Src/init.c
+index a8ceec1..4ac554a 100644
+--- a/Src/init.c
++++ b/Src/init.c
+@@ -1092,15 +1092,32 @@ setupvals(char *cmd, char *runscript, char *zsh_name)
+     /* Get password entry and set info for `USERNAME' */
+ #ifdef USE_GETPWUID
+     if ((pswd = getpwuid(cached_uid))) {
++#ifdef __OHOS__
++	if (EMULATION(EMULATE_ZSH)) {
++	    if (pswd->pw_dir && *pswd->pw_dir)
++		home = metafy(pswd->pw_dir, -1, META_DUP);
++	    else if ((ptr = zgetenv("HOME")) && *ptr)
++		home = metafy(ptr, -1, META_DUP);
++	    else
++		home = ztrdup("/data/local/tmp");
++	}
++	cached_username = ztrdup((pswd->pw_name && *pswd->pw_name) ? pswd->pw_name : "ohos");
++#else
+ 	if (EMULATION(EMULATE_ZSH))
+ 	    home = metafy(pswd->pw_dir, -1, META_DUP);
+ 	cached_username = ztrdup(pswd->pw_name);
++#endif
+     }
+     else
+ #endif /* USE_GETPWUID */
+     {
+ 	if (EMULATION(EMULATE_ZSH))
++#ifdef __OHOS__
++	    home = ((ptr = zgetenv("HOME")) && *ptr)
++		? metafy(ptr, -1, META_DUP) : ztrdup("/data/local/tmp");
++#else
+ 	    home = ztrdup("/");
++#endif
+ 	cached_username = ztrdup("");
+     }
+ 
+diff --git a/Src/params.c b/Src/params.c
+index a10131e..f55542a 100644
+--- a/Src/params.c
++++ b/Src/params.c
+@@ -828,7 +828,22 @@ createparamtable(void)
+      * So allow the user to set it in the special cases where it's
+      * useful.
+      */
++#ifdef __OHOS__
++    {
++	char *tmpdir = zgetenv("TMPDIR");
++	if (tmpdir && *tmpdir) {
++	    char *tmpprefix = bicat(tmpdir, "/zsh");
++	    setsparam("TMPPREFIX", ztrdup_metafy(tmpprefix));
++	    zsfree(tmpprefix);
++	} else if (access("/tmp", W_OK) == 0) {
++	    setsparam("TMPPREFIX", ztrdup_metafy(DEFAULT_TMPPREFIX));
++	} else {
++	    setsparam("TMPPREFIX", ztrdup_metafy("/data/local/tmp/zsh"));
++	}
++    }
++#else
+     setsparam("TMPPREFIX", ztrdup_metafy(DEFAULT_TMPPREFIX));
++#endif
+     setsparam("TIMEFMT", ztrdup_metafy(DEFAULT_TIMEFMT));
+ 
+     hostnam = (char *)zalloc(256);
